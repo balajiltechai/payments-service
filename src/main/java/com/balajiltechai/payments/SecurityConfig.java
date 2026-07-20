@@ -1,27 +1,31 @@
 package com.balajiltechai.payments;
 
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+import org.springframework.security.web.SecurityFilterChain;
+
+import static org.springframework.security.config.Customizer.withDefaults;
 
 /**
- * Legacy security configuration using WebSecurityConfigurerAdapter.
- * This base class was removed in Spring Security 6 / Spring Boot 3.
+ * Security configuration migrated to the Spring Security 6 component model.
+ * WebSecurityConfigurerAdapter was removed in Spring Security 6 / Spring Boot 3;
+ * a SecurityFilterChain bean is the replacement.
  */
 @Configuration
 @EnableWebSecurity
-public class SecurityConfig extends WebSecurityConfigurerAdapter {
+public class SecurityConfig {
 
-    @Override
-    protected void configure(HttpSecurity http) throws Exception {
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-            .csrf().disable()
-            .authorizeRequests()
-                .antMatchers("/actuator/**").permitAll()
-                .antMatchers("/api/payments/**").permitAll()
-                .anyRequest().authenticated()
-            .and()
-            .httpBasic();
+            .csrf(csrf -> csrf.disable())
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/actuator/**").permitAll()
+                .requestMatchers("/api/payments/**").permitAll()
+                .anyRequest().authenticated())
+            .httpBasic(withDefaults());
+        return http.build();
     }
 }
